@@ -22,6 +22,7 @@ An anime-styled interactive ecology & soil bio-engineering game built for **Crac
 
 ## Key Features
 
+- **12-Second Animated Intro:** Clicking **PRESS START** launches a skippable animated intro setting up your mission to save the villages by planting.
 - **Freehand Planting & Water-Can Growth:** Click anywhere inside each biome's planting zone to place seedlings. Seedlings auto-grow to Stage 1; use the animated **Water Can** to grow them to Stage 2 and Stage 3.
 - **Root X-Ray Cutaway:** Toggle underground X-ray vision to inspect how fibrous, rhizome, and prop roots anchor soil in real time.
 - **Interactive Animated Lessons & Videos:** Built-in 3-scene animated science explainers + curated educational videos before and after each hazard.
@@ -48,4 +49,5 @@ An anime-styled interactive ecology & soil bio-engineering game built for **Crac
 
 - **Botanical & Bio-Engineering Data:** The Vetiver Network International (TVNI), FAO Vegetative Slope Stabilization & Riparian Guides, INBAR Bamboo Bio-Engineering, and UNEP Cooling Cities.
 - **Educational Videos:** Dr. Binocs Show / Peekaboo Kidz & UCAR Center for Science Education.
+- **Music:** Kevin MacLeod ([incompetech.com](https://incompetech.com/)).
 - **Built by:** Solo student developer with AI-assisted planning, code scaffolding, and art asset generation.

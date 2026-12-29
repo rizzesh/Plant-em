@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>PLANT 'EM — 12s Intro Trailer</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #141a14;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      color: #fdf6e3;
+      gap: 12px;
+    }
+    canvas {
+      width: 960px;
+      max-width: 95vw;
+      aspect-ratio: 16 / 9;
+      border-radius: 14px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+      background: #000;
+    }
+    .bar { display: flex; gap: 12px; align-items: center; }
+    button {
+      padding: 10px 22px;
+      border-radius: 999px;
+      border: none;
+      background: #43a047;
+      color: #fff;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="c" width="1280" height="720"></canvas>
+  <div class="bar">
+    <button id="playBtn">Play 12s Intro Trailer</button>
+    <span style="font-size: 0.9rem; opacity: 0.8;">Tip: Press Win + Alt + R to record this 12-second clip!</span>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("c");
+    const ctx = canvas.getContext("2d");
+    const audio = new Audio("assets/audio/3-pass.mp3");
+    audio.volume = 0.6;
+
+    const slides = [
+      { src: "assets/title-hero.jpg", title: "YOU ARE THE SAVIOUR", sub: "Save these villages from climate disasters — by planting.", dur: 3.0 },
+      { src: "assets/hillside-green.jpg", title: "SAVE THE HILLSIDE", sub: "Plant deep Vetiver roots to stop deadly landslides", dur: 3.0 },
+      { src: "assets/riverbank-green.jpg", title: "SAVE THE RIVERBANK", sub: "Plant Bamboo & Reeds to stop raging flash floods", dur: 3.0 },
+      { src: "assets/urban-cool.jpg", title: "PLANT 'EM!", sub: "Cool scorching streets. Protect every community.", dur: 3.0 },
+    ];
+
+    slides.forEach((s) => {
+      s.img = new Image();
+      s.img.src = s.src;
+    });
+
+    let startTime = null;
+    let running = false;
+
+    function draw(now) {
+      if (!running) return;
+      if (!startTime) startTime = now;
+      const elapsed = (now - startTime) / 1000;
+      if (elapsed >= 12.0) {
+        running = false;
+        audio.pause();
+        return;
+      }
+
+      const idx = Math.min(3, Math.floor(elapsed / 3.0));
+      const localT = elapsed - idx * 3.0;
+      const slide = slides[idx];
+
+      ctx.clearRect(0, 0, 1280, 720);
+
+      // Slow Ken Burns zoom
+      const scale = 1.0 + localT * 0.025;
+      const w = 1280 * scale;
+      const h = 720 * scale;
+      if (slide.img.complete) {
+        ctx.drawImage(slide.img, (1280 - w) / 2, (720 - h) / 2, w, h);
+      }
+
+      // Dark gradient for readable text
+      const grad = ctx.createLinearGradient(0, 380, 0, 720);
+      grad.addColorStop(0, "rgba(0,0,0,0)");
+      grad.addColorStop(1, "rgba(18,24,18,0.82)");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 1280, 720);
+
+      // Fade in text
+      const alpha = Math.min(1, localT * 2.2);
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.textAlign = "center";
+
+      ctx.font = "900 74px Segoe UI, sans-serif";
+      ctx.fillStyle = "#fff6d1";
+      ctx.shadowColor = "rgba(0,0,0,0.75)";
+      ctx.shadowBlur = 16;
+      ctx.fillText(slide.title, 640, 560);
+
+      ctx.font = "600 30px Segoe UI, sans-serif";
+      ctx.fillStyle = "#fdf6e3";
+      ctx.fillText(slide.sub, 640, 615);
+      ctx.restore();
+
+      requestAnimationFrame(draw);
+    }
+
+    document.getElementById("playBtn").addEventListener("click", () => {
+      startTime = null;
+      running = true;
+      audio.currentTime = 0;
+      audio.play().catch(() => {});
+      requestAnimationFrame(draw);
+    });
+  </script>
+</body>
+</html>
