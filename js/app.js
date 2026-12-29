@@ -720,11 +720,12 @@
     const localT = elapsed - idx * 3.0;
     const slide = trailerSlides[idx];
 
-    trailerCtx.clearRect(0, 0, 1280, 720);
+    trailerCtx.fillStyle = "#1b281c";
+    trailerCtx.fillRect(0, 0, 1280, 720);
     const scale = 1.0 + localT * 0.025;
     const w = 1280 * scale;
     const h = 720 * scale;
-    if (slide.img.complete) {
+    if (slide.img.complete && slide.img.naturalWidth > 0) {
       trailerCtx.drawImage(slide.img, (1280 - w) / 2, (720 - h) / 2, w, h);
     }
 
