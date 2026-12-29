@@ -706,6 +706,7 @@
     trailerStart = performance.now();
     trailerRunning = true;
     showScreen("trailer");
+    drawTrailerFrame();
     requestAnimationFrame(trailerTick);
   }
 
