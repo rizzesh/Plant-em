@@ -63,8 +63,13 @@
     </section>
 
     <!-- 1.5. 12-SECOND ANIMATED INTRO TRAILER -->
-    <section id="screen-trailer" class="screen" style="position: relative; background: #141a14; justify-content: center; align-items: center;">
-      <canvas id="trailerCanvas" width="1280" height="720" style="width: 100%; height: 100%; object-fit: cover; display: block;"></canvas>
+    <section id="screen-trailer" class="screen" style="position: relative; background: #141a14; overflow: hidden;">
+      <img id="trailer-img" src="assets/title-hero.jpg" alt="Intro Scene" style="width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 3s ease-out;" />
+      <div style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 45%, rgba(18,24,18,0.85) 100%); pointer-events: none;"></div>
+      <div style="position: absolute; bottom: 84px; left: 24px; right: 24px; text-align: center; pointer-events: none;">
+        <h2 id="trailer-title" style="font-size: clamp(2rem, 5vw, 4.2rem); font-weight: 900; color: #fff6d1; text-shadow: 0 4px 16px rgba(0,0,0,0.8);">YOU ARE THE SAVIOUR</h2>
+        <p id="trailer-sub" style="font-size: clamp(1rem, 2.2vw, 1.6rem); font-weight: 600; color: #fdf6e3; margin-top: 8px; text-shadow: 0 2px 8px rgba(0,0,0,0.8);">Save these villages from climate disasters — by planting.</p>
+      </div>
       <button id="btn-skip-trailer" class="btn btn-secondary" style="position: absolute; bottom: 24px; right: 24px; z-index: 10;">
         Skip Intro →
       </button>
@@ -324,10 +329,10 @@
     </div>
   </div>
 
-  <script src="js/data.js?v=17"></script>
-  <script src="js/audio.js?v=17"></script>
-  <script src="js/canvas.js?v=17"></script>
-  <script src="js/app.js?v=17"></script>
+  <script src="js/data.js?v=18"></script>
+  <script src="js/audio.js?v=18"></script>
+  <script src="js/canvas.js?v=18"></script>
+  <script src="js/app.js?v=18"></script>
 </body>
 
 </html>

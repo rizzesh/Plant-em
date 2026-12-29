@@ -680,85 +680,48 @@
     showScreen("results");
   }
 
-  // 12-Second Animated Intro Trailer
-  const trailerCanvas = $("trailerCanvas");
-  const trailerCtx = trailerCanvas.getContext("2d");
+  // 12-Second Animated Intro Trailer (DOM-based, rock-solid)
   const trailerSlides = [
     { src: "assets/title-hero.jpg", title: "YOU ARE THE SAVIOUR", sub: "Save these villages from climate disasters — by planting." },
     { src: "assets/hillside-green.jpg", title: "SAVE THE HILLSIDE", sub: "Plant deep Vetiver roots to stop deadly landslides" },
     { src: "assets/riverbank-green.jpg", title: "SAVE THE RIVERBANK", sub: "Plant Bamboo & Reeds to stop raging flash floods" },
     { src: "assets/urban-cool.jpg", title: "PLANT 'EM!", sub: "Cool scorching streets. Protect every community." },
   ];
-  trailerSlides.forEach((s) => {
-    s.img = new Image();
-    s.img.src = s.src;
-  });
-  let trailerStart = null;
+  let trailerTimers = [];
   let trailerRunning = false;
 
   function finishTrailer() {
     if (!trailerRunning) return;
     trailerRunning = false;
+    trailerTimers.forEach((t) => clearTimeout(t));
+    trailerTimers = [];
     showScreen("regions");
   }
 
+  function showTrailerSlide(idx) {
+    const slide = trailerSlides[idx];
+    const img = $("trailer-img");
+    img.style.transition = "none";
+    img.style.transform = "scale(1)";
+    img.src = slide.src;
+    $("trailer-title").textContent = slide.title;
+    $("trailer-sub").textContent = slide.sub;
+    requestAnimationFrame(() => {
+      img.style.transition = "transform 3s ease-out";
+      img.style.transform = "scale(1.07)";
+    });
+  }
+
   function startTrailer() {
-    trailerStart = performance.now();
+    trailerTimers.forEach((t) => clearTimeout(t));
+    trailerTimers = [];
     trailerRunning = true;
     showScreen("trailer");
-    drawTrailerFrame();
-    requestAnimationFrame(trailerTick);
-  }
-
-  function trailerTick() {
-    if (!trailerRunning) return;
-    drawTrailerFrame();
-    if (trailerRunning) {
-      requestAnimationFrame(trailerTick);
-    }
-  }
-
-  function drawTrailerFrame() {
-    if (!trailerRunning) return;
-    const elapsed = Math.max(0, (performance.now() - trailerStart) / 1000);
-    if (elapsed >= 12.0) {
-      finishTrailer();
-      return;
-    }
-
-    const idx = Math.min(3, Math.floor(elapsed / 3.0));
-    const localT = elapsed - idx * 3.0;
-    const slide = trailerSlides[idx];
-
-    trailerCtx.fillStyle = "#1b281c";
-    trailerCtx.fillRect(0, 0, 1280, 720);
-    const scale = 1.0 + localT * 0.025;
-    const w = 1280 * scale;
-    const h = 720 * scale;
-    if (slide.img.complete && slide.img.naturalWidth > 0) {
-      trailerCtx.drawImage(slide.img, (1280 - w) / 2, (720 - h) / 2, w, h);
-    }
-
-    const grad = trailerCtx.createLinearGradient(0, 380, 0, 720);
-    grad.addColorStop(0, "rgba(0,0,0,0)");
-    grad.addColorStop(1, "rgba(18,24,18,0.82)");
-    trailerCtx.fillStyle = grad;
-    trailerCtx.fillRect(0, 0, 1280, 720);
-
-    const alpha = Math.min(1, localT * 2.2);
-    trailerCtx.save();
-    trailerCtx.globalAlpha = alpha;
-    trailerCtx.textAlign = "center";
-    trailerCtx.font = "900 72px Segoe UI, sans-serif";
-    trailerCtx.fillStyle = "#fff6d1";
-    trailerCtx.shadowColor = "rgba(0,0,0,0.75)";
-    trailerCtx.shadowBlur = 16;
-    trailerCtx.fillText(slide.title, 640, 560);
-
-    trailerCtx.font = "600 30px Segoe UI, sans-serif";
-    trailerCtx.fillStyle = "#fdf6e3";
-    trailerCtx.fillText(slide.sub, 640, 615);
-    trailerCtx.restore();
+    showTrailerSlide(0);
+    trailerTimers.push(setTimeout(() => showTrailerSlide(1), 3000));
+    trailerTimers.push(setTimeout(() => showTrailerSlide(2), 6000));
+    trailerTimers.push(setTimeout(() => showTrailerSlide(3), 9000));
+    trailerTimers.push(setTimeout(() => finishTrailer(), 12000));
   }
 
   // Event Wiring
