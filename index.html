@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PLANT 'EM — Monsoon Hillside Rescue</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+  <div id="app">
+    <!-- 1. TITLE SCREEN -->
+    <section id="screen-title" class="screen title-screen active">
+      <div class="title-badge">CrackleHacks • Plants &amp; Sustainability</div>
+      <div class="title-logo-wrap">
+        <h1 class="title-logo">PLANT 'EM</h1>
+        <p class="title-sub">
+          Plant by hand. Harness nature. Protect every community.
+        </p>
+      </div>
+      <div class="title-actions">
+        <div class="name-picker-row" style="margin-top: 0; background: rgba(253, 246, 227, 0.94); padding: 8px 16px; border-radius: 999px; border: 2px solid var(--border);">
+          <label for="player-name-input" style="font-size: 0.95rem;"><strong>Your Planter Name:</strong></label>
+          <input id="player-name-input" type="text" maxlength="20" placeholder="Enter your name" value="Aarav" style="padding: 6px 12px; min-width: 170px;" />
+        </div>
+        <button id="btn-start" class="btn btn-primary btn-start">
+          PRESS START
+        </button>
+        <button id="btn-open-settings-title" class="btn btn-secondary">
+          Settings &amp; Audio
+        </button>
+        <span style="color: #fdf6e3; font-size: 0.85rem; text-shadow: 0 1px 4px #000;">
+          Interactive Nature-Based Solutions Game • Python + HTML5 Canvas
+        </span>
+      </div>
+    </section>
+
+    <!-- 2.5. PER-LEVEL MISSION BRIEFING SCREEN -->
+    <section id="screen-intro" class="screen intro-screen">
+      <div class="header-bar">
+        <h2 id="mission-header-title">Your Mission</h2>
+        <button id="btn-intro-back" class="btn btn-secondary">Back to Regions</button>
+      </div>
+      <div id="intro-body-bg" class="intro-body">
+        <div class="intro-card">
+          <img src="assets/guide-avatar.jpg" alt="Village Botanist" class="intro-avatar"
+            onerror="this.style.display='none'" />
+          <div class="intro-story-content">
+            <span id="mission-badge" class="region-pill">Level 1 • The Coming Monsoon</span>
+            <h2 id="mission-title" style="margin-top: 8px;">Aarav, your mission is to Save the Hillside Village!</h2>
+            <p id="mission-story-1" class="intro-story-text"></p>
+            <p id="mission-story-2" class="intro-story-text"></p>
+
+            <div style="margin-top: 16px;">
+              <button id="btn-intro-continue" class="btn btn-primary" style="font-size: 1.08rem; padding: 12px 28px;">
+                Start Mission →
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. REGION SELECT SCREEN -->
+    <section id="screen-regions" class="screen">
+      <div class="header-bar">
+        <h2>Choose a Region to Protect</h2>
+        <button id="btn-back-title" class="btn btn-secondary">Back</button>
+      </div>
+      <div id="region-grid" class="region-grid"></div>
+    </section>
+
+    <!-- 3. PLANTING & GROWTH + MONSOON CANVAS SCREEN -->
+    <section id="screen-game" class="screen">
+      <div class="header-bar">
+        <div>
+          <h2>Monsoon Hillside Village</h2>
+          <span id="game-header-subtitle" style="font-size: 0.82rem; color: var(--ink-soft);">
+            Click anywhere on the terraced slope to plant • Water to boost root growth
+          </span>
+        </div>
+        <div style="display: flex; gap: 8px;">
+          <button id="btn-open-settings-game" class="btn btn-secondary">
+            Settings
+          </button>
+          <button id="btn-learn-modal" class="btn btn-secondary">
+            Learn &amp; Video
+          </button>
+          <button id="btn-regions-back" class="btn btn-secondary">
+            Regions
+          </button>
+        </div>
+      </div>
+
+      <div class="game-layout">
+        <div class="canvas-stage">
+          <div class="stage-hud">
+            <div class="hud-pill">
+              <span>Plants: <strong id="hud-plant-count">0 / 12</strong></span>
+            </div>
+            <div class="hud-pill">
+              <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
+                <input type="checkbox" id="toggle-xray" checked />
+                <span>Root X-Ray</span>
+              </label>
+            </div>
+            <div class="hud-pill">
+              <span><span id="hud-metric-label">Est. Retention</span>: <strong
+                  id="hud-est-retention">15%</strong></span>
+            </div>
+          </div>
+          <canvas id="gameCanvas" width="780" height="580"></canvas>
+        </div>
+
+        <aside class="side-panel">
+          <div class="guide-box">
+            <img id="guide-avatar-img" class="guide-avatar" src="assets/guide-avatar.jpg" alt="Botanist Guide"
+              onerror="this.style.display='none'" />
+            <div id="guide-message" class="guide-text">
+              Select a plant below and click to plant!
+            </div>
+          </div>
+
+          <div class="tool-section-title">1. Pick a Plant (Freehand Place)</div>
+          <div id="plant-palette" style="display: flex; flex-direction: column; gap: 8px;"></div>
+
+          <div class="tool-section-title">2. Tools</div>
+          <div class="tool-row">
+            <button id="tool-water" class="btn btn-secondary" style="justify-content: center;">
+              Water Can
+            </button>
+            <button id="btn-clear-hill" class="btn btn-secondary" style="justify-content: center;">
+              Clear Hill
+            </button>
+          </div>
+
+          <div id="plant-science-card"
+            style="background: #fffdf7; border: 2px solid var(--border); border-radius: 12px; padding: 10px; font-size: 0.8rem; line-height: 1.4;">
+            <strong id="science-title">Vetiver Grass</strong>
+            <p id="science-body" style="margin-top: 4px; color: var(--ink-soft);"></p>
+            <p id="science-source" style="margin-top: 4px; font-size: 0.72rem; color: var(--forest); font-weight: 700;">
+            </p>
+          </div>
+
+          <div class="action-stack">
+            <button id="btn-test-baseline" class="btn btn-secondary" style="justify-content: center;">
+              Test Bare Hill (Baseline)
+            </button>
+            <button id="btn-trigger-monsoon" class="btn btn-warn" style="justify-content: center;">
+              Trigger Monsoon Storm!
+            </button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 4. RESULTS & BASELINE COMPARISON SCREEN -->
+    <section id="screen-results" class="screen">
+      <div class="header-bar">
+        <h2 id="results-title">Monsoon Results</h2>
+        <div style="display: flex; gap: 8px;">
+          <button id="btn-post-video" class="btn btn-secondary">
+            Post-Storm Video
+          </button>
+          <button id="btn-play-again" class="btn btn-primary">
+            Plant Again
+          </button>
+        </div>
+      </div>
+
+      <div class="results-body">
+        <div
+          style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; background: #fffdf7; border: 2px solid var(--border); border-radius: 14px; padding: 14px 18px;">
+          <div>
+            <div id="results-stars" class="stars-row">★★★</div>
+            <p id="results-verdict" style="font-size: 1.05rem; font-weight: 700; margin-top: 4px;"></p>
+          </div>
+          <div style="text-align: right; font-size: 0.82rem; color: var(--ink-soft);">
+            Simulation Engine: <strong id="results-engine">python</strong>
+          </div>
+        </div>
+
+        <div class="compare-grid">
+          <div class="compare-card highlight">
+            <h3 id="res-your-title">Your Planted Hillside</h3>
+            <div>
+              <div style="display: flex; justify-content: space-between; font-weight: 700; margin-bottom: 4px;">
+                <span id="res-primary-label">Soil Retained</span>
+                <span id="res-your-retention">0%</span>
+              </div>
+              <div class="metric-bar-bg">
+                <div id="res-your-bar" class="metric-bar-fill" style="width: 0%; background: var(--forest);"></div>
+              </div>
+            </div>
+            <div style="font-size: 0.9rem; color: var(--ink-soft);">
+              <span id="res-secondary-label">Runoff</span>: <strong id="res-your-runoff">0%</strong> •
+              <span id="res-score1-label">Root Score</span>: <strong id="res-root-score">0</strong> •
+              <span id="res-score2-label">Canopy</span>: <strong id="res-canopy-score">0</strong>
+            </div>
+            <div id="res-biodiversity" style="font-size: 0.85rem; color: var(--forest); font-weight: 700;"></div>
+          </div>
+
+          <div class="compare-card">
+            <h3 id="res-baseline-title">Bare Hill Baseline (No Plants)</h3>
+            <div>
+              <div style="display: flex; justify-content: space-between; font-weight: 700; margin-bottom: 4px;">
+                <span id="res-baseline-primary-label">Soil Retained</span>
+                <span id="res-baseline-retention">15.0%</span>
+              </div>
+              <div class="metric-bar-bg">
+                <div id="res-baseline-bar" class="metric-bar-fill" style="width: 15%; background: var(--terracotta);">
+                </div>
+              </div>
+            </div>
+            <div id="res-baseline-secondary" style="font-size: 0.9rem; color: var(--ink-soft);">
+              Runoff: <strong>85.0%</strong> • Root Score: <strong>0</strong> • Canopy: <strong>0</strong>
+            </div>
+            <div id="res-baseline-desc" style="font-size: 0.85rem; color: var(--terracotta); font-weight: 700;">
+              Unprotected red laterite washes straight into the village!
+            </div>
+          </div>
+        </div>
+
+        <div
+          style="background: var(--parchment); border: 2px solid var(--border); border-radius: 12px; padding: 14px 18px; font-size: 0.9rem;">
+          <strong>Why it worked (or didn't):</strong>
+          <span id="res-takeaway"></span>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- LEARNING & VIDEO MODAL -->
+  <div id="video-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <h3 id="modal-video-title">Soil Bio-Engineering</h3>
+        <span id="modal-video-duration" class="region-pill">2 min lesson</span>
+      </div>
+
+      <div class="video-frame-wrap">
+        <canvas id="lessonCanvas" width="670" height="360" style="width: 100%; height: 100%; display: block;"></canvas>
+        <div class="lesson-controls">
+          <button id="btn-lesson-play" class="btn btn-secondary"
+            style="padding: 5px 12px; font-size: 0.82rem;">Pause</button>
+          <button class="btn btn-secondary lesson-scene-btn" data-scene="0"
+            style="padding: 5px 10px; font-size: 0.78rem;">1. Bare Soil</button>
+          <button class="btn btn-secondary lesson-scene-btn" data-scene="1"
+            style="padding: 5px 10px; font-size: 0.78rem;">2. Canopy</button>
+          <button class="btn btn-secondary lesson-scene-btn" data-scene="2"
+            style="padding: 5px 10px; font-size: 0.78rem;">3. Deep Roots</button>
+        </div>
+      </div>
+
+      <div
+        style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 0.78rem; color: var(--ink-soft);">
+        <span id="modal-video-credit"></span>
+        <a id="modal-youtube-link" href="#" target="_blank" rel="noopener"
+          style="color: var(--forest); font-weight: 700;">Open on YouTube ↗</a>
+      </div>
+
+      <div>
+        <strong>Key Science Takeaways:</strong>
+        <ul id="modal-takeaways" class="takeaway-list" style="margin-top: 6px;"></ul>
+      </div>
+
+      <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 6px;">
+        <button id="btn-modal-close" class="btn btn-secondary">Close</button>
+        <button id="btn-modal-continue" class="btn btn-primary">Continue to Monsoon!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS MODAL -->
+  <div id="settings-modal" class="modal-backdrop">
+    <div class="modal-card" style="max-width: 460px;">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <h3>Game &amp; Audio Settings</h3>
+        <span class="region-pill">Preferences</span>
+      </div>
+
+      <label class="setting-row">
+        <span><strong>Planter Name</strong></span>
+        <input type="text" id="set-player-name" maxlength="20" value="Aarav" style="padding: 4px 10px; border: 2px solid var(--border); border-radius: 8px; font-weight: 700; width: 150px;" />
+      </label>
+
+      <label class="setting-row">
+        <span><strong>Background Music</strong></span>
+        <input type="checkbox" id="set-music-enabled" checked />
+      </label>
+
+      <label class="setting-row">
+        <span>Music Volume</span>
+        <input type="range" id="set-music-vol" min="0" max="100" value="35" />
+      </label>
+
+      <label class="setting-row">
+        <span><strong>Sound Effects (SFX)</strong></span>
+        <input type="checkbox" id="set-sfx-enabled" checked />
+      </label>
+
+      <label class="setting-row">
+        <span>SFX Volume</span>
+        <input type="range" id="set-sfx-vol" min="0" max="100" value="65" />
+      </label>
+
+      <label class="setting-row">
+        <span><strong>Video Lesson Before Monsoon</strong></span>
+        <input type="checkbox" id="set-auto-video" checked />
+      </label>
+
+      <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 8px;">
+        <button id="btn-settings-close" class="btn btn-primary">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/data.js?v=13"></script>
+  <script src="js/audio.js?v=13"></script>
+  <script src="js/canvas.js?v=13"></script>
+  <script src="js/app.js?v=13"></script>
+</body>
+
+</html>
