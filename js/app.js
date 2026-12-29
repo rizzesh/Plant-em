@@ -706,11 +706,20 @@
     trailerStart = performance.now();
     trailerRunning = true;
     showScreen("trailer");
+    requestAnimationFrame(trailerTick);
   }
 
-  function drawTrailerFrame(now) {
+  function trailerTick() {
     if (!trailerRunning) return;
-    const elapsed = (now - trailerStart) / 1000;
+    drawTrailerFrame();
+    if (trailerRunning) {
+      requestAnimationFrame(trailerTick);
+    }
+  }
+
+  function drawTrailerFrame() {
+    if (!trailerRunning) return;
+    const elapsed = Math.max(0, (performance.now() - trailerStart) / 1000);
     if (elapsed >= 12.0) {
       finishTrailer();
       return;
@@ -918,7 +927,6 @@
 
     hillside.render(state, dt);
     drawLessonFrame(dt);
-    drawTrailerFrame(now);
     requestAnimationFrame(loop);
   }
 
