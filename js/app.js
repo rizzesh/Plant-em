@@ -10,6 +10,9 @@
 
   const state = {
     playerName: "Aarav",
+    authToken: localStorage.getItem("plant_em_auth_token") || "",
+    user: null,
+    levelProgress: {},
     currentRegionId: "monsoon-hillside",
     zoneHint: "PLANTING ZONE (Terraced Slope)",
     selectedSpecies: "vetiver",
@@ -134,6 +137,7 @@
 
   function selectRegion(regionId) {
     state.currentRegionId = regionId;
+    syncPlayerProfile({ currentRegionId: regionId });
     const region = getCurrentRegion();
     state.zoneHint = region.zoneHint;
     state.selectedSpecies = region.plantKeys[0];
@@ -894,7 +898,72 @@
     requestAnimationFrame(loop);
   }
 
+  // =========================================================
+  // GMAIL AUTHENTICATION & PLAYER PROGRESS SYNC
+  // =========================================================
+  async function syncPlayerProfile(patch) {
+    if (!state.authToken) return;
+    try {
+      const resp = await fetch("/api/player/profile", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${state.authToken}`,
+        },
+        body: JSON.stringify(patch),
+      });
+      if (resp.ok) {
+        const data = await resp.json();
+        if (data.player) {
+          state.user = data.player;
+        }
+      }
+    } catch { }
+  }
+
+  function applyPlayerProfile(player) {
+    state.user = player;
+    state.playerName = player.playerName || state.playerName;
+    state.currentRegionId = player.currentRegionId || "monsoon-hillside";
+    state.levelProgress = player.levelProgress || {};
+
+    $("player-name-input").value = state.playerName;
+    $("set-player-name").value = state.playerName;
+    saveSettings();
+  }
+
+  async function initAuth() {
+    if (!state.authToken) {
+      window.location.replace("login.html");
+      return;
+    }
+    try {
+      const resp = await fetch("/api/player", {
+        headers: { Authorization: `Bearer ${state.authToken}` },
+      });
+      if (resp.ok) {
+        const data = await resp.json();
+        if (data.player) applyPlayerProfile(data.player);
+      } else {
+        state.authToken = "";
+        localStorage.removeItem("plant_em_auth_token");
+        window.location.replace("login.html");
+      }
+    } catch { }
+  }
+
+  $("player-name-input").addEventListener("change", (e) => {
+    const val = e.target.value.trim();
+    if (val) {
+      state.playerName = val;
+      $("set-player-name").value = val;
+      saveSettings();
+      syncPlayerProfile({ playerName: val });
+    }
+  });
+
   loadSettings();
+  initAuth();
   renderRegions();
   renderPlantPalette();
   updateHUD();

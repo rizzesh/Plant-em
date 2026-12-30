@@ -575,3 +575,101 @@ body {
     grid-template-columns: 1fr;
   }
 }
+
+
+/* =========================================================
+   GMAIL AUTH & PLAYER PROFILE CARD
+   ========================================================= */
+.auth-card {
+  background: rgba(253, 246, 227, 0.95);
+  border: 2px solid var(--border);
+  border-radius: 16px;
+  padding: 12px 18px;
+  max-width: 440px;
+  width: 100%;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+  text-align: center;
+}
+
+.auth-title {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 8px;
+}
+
+.google-signin-wrap {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 6px;
+}
+
+.dev-gmail-form {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.dev-gmail-form input {
+  padding: 7px 12px;
+  border-radius: 8px;
+  border: 1.5px solid var(--border);
+  font-size: 0.9rem;
+  min-width: 190px;
+}
+
+.auth-status-msg {
+  font-size: 0.8rem;
+  color: #b42318;
+  margin-top: 4px;
+  min-height: 16px;
+}
+
+.auth-user-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: space-between;
+}
+
+.auth-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  object-fit: cover;
+}
+
+.auth-user-meta {
+  text-align: left;
+  flex: 1;
+  min-width: 0;
+}
+
+.auth-email {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.auth-saved-level {
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+}
+
+.btn-sm {
+  padding: 6px 12px;
+  font-size: 0.82rem;
+}
+
+.title-btn-row {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
