@@ -300,8 +300,8 @@ window.PLANT_EM_DATA = {
       postStorm: {
         title: "How Vetiver & Roots Prevent Landslides",
         duration: "4 min animated lesson",
-        videoUrl: "https://www.youtube.com/watch?v=n3OWsRFtTeI",
-        linkLabel: "Watch Soil Conservation on YouTube ↗",
+        videoUrl: "https://www.youtube.com/watch?v=krJLnXpemtQ",
+        linkLabel: "Watch Landslides & Soil Conservation on YouTube ↗",
         credit: "Dr. Binocs Show / Peekaboo Kidz — Slope Stabilization",
         sceneLabels: ["1. Bare Soil", "2. Canopy", "3. Deep Roots"],
         keyTakeaways: [
