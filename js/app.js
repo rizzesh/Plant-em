@@ -903,6 +903,16 @@
   // =========================================================
   async function syncPlayerProfile(patch) {
     if (!state.authToken) return;
+    if (state.authToken.startsWith("local:")) {
+      const email = state.authToken.slice(6);
+      const players = JSON.parse(localStorage.getItem("plant_em_players") || "{}");
+      if (players[email]) {
+        players[email] = { ...players[email], ...patch };
+        localStorage.setItem("plant_em_players", JSON.stringify(players));
+        state.user = players[email];
+      }
+      return;
+    }
     try {
       const resp = await fetch("/api/player/profile", {
         method: "POST",
@@ -935,6 +945,18 @@
   async function initAuth() {
     if (!state.authToken) {
       window.location.replace("login.html");
+      return;
+    }
+    if (state.authToken.startsWith("local:")) {
+      const email = state.authToken.slice(6);
+      const players = JSON.parse(localStorage.getItem("plant_em_players") || "{}");
+      if (players[email]) {
+        applyPlayerProfile(players[email]);
+      } else {
+        state.authToken = "";
+        localStorage.removeItem("plant_em_auth_token");
+        window.location.replace("login.html");
+      }
       return;
     }
     try {

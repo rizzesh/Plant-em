@@ -185,20 +185,44 @@
 
       formEl.addEventListener("submit", async (e) => {
         e.preventDefault();
+        const email = document.getElementById("login-email").value.trim().toLowerCase();
+        const playerName = document.getElementById("login-name").value.trim();
+        if (!email || !email.includes("@")) {
+          errEl.textContent = "Please enter a valid email address";
+          return;
+        }
         errEl.textContent = "Signing in...";
         try {
           const resp = await fetch("/api/auth/dev-gmail", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              email: document.getElementById("login-email").value.trim(),
-              playerName: document.getElementById("login-name").value.trim(),
-            }),
+            body: JSON.stringify({ email, playerName }),
           });
-          const data = await resp.json();
-          if (!resp.ok) throw new Error(data.error || "Sign-in failed");
-          localStorage.setItem("plant_em_auth_token", data.token);
-          window.location.replace("index.html");
+          const text = await resp.text();
+          let data = null;
+          try { data = JSON.parse(text); } catch {}
+          if (resp.ok && data && data.token) {
+            localStorage.setItem("plant_em_auth_token", data.token);
+            window.location.replace("index.html");
+            return;
+          }
+          if (resp.status === 404 || resp.status === 405 || !data) {
+            // Static hosting fallback (e.g., Vercel)
+            const players = JSON.parse(localStorage.getItem("plant_em_players") || "{}");
+            if (!players[email]) {
+              players[email] = {
+                email,
+                playerName: playerName || email.split("@")[0] || "Planter",
+                currentRegionId: "monsoon-hillside",
+                levelProgress: {},
+              };
+              localStorage.setItem("plant_em_players", JSON.stringify(players));
+            }
+            localStorage.setItem("plant_em_auth_token", "local:" + email);
+            window.location.replace("index.html");
+            return;
+          }
+          throw new Error((data && data.error) || "Sign-in failed");
         } catch (err) {
           errEl.textContent = err.message;
         }
