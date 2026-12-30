@@ -286,7 +286,7 @@ window.PLANT_EM_DATA = {
       preStorm: {
         title: "What Is Soil Erosion & Conservation? (Animated)",
         duration: "4 min animated lesson",
-        videoUrl: "https://www.youtube.com/watch?v=uo_ntewAemw",
+        videoUrl: "https://www.youtube.com/watch?v=krJLnXpemtQ",
         linkLabel: "Watch Dr. Binocs on YouTube ↗",
         credit: "Dr. Binocs Show / Peekaboo Kidz + Interactive Hillside Lesson",
         sceneLabels: ["1. Bare Soil", "2. Canopy", "3. Deep Roots"],
